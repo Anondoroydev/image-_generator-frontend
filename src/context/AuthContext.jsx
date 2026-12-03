@@ -8,14 +8,14 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(() => localStorage.getItem('accessToken'));
 
-  const fetchUser = async (overrideToken) => {
+  const fetchUser = async (overrideToken, silent = false) => {
     const activeToken = overrideToken || token;
     if (!activeToken) {
-      setLoading(false);
+      if (!silent) setLoading(false);
       return { success: false, error: 'No token' };
     }
     
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const res = await authApi.getMe();
       if (res.data.success) {
@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
       const apiError = err.response?.data?.message || err.message;
       return { success: false, error: `API Error: ${err.response?.status} - ${apiError}` };
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const refreshUser = () => fetchUser();
+  const refreshUser = () => fetchUser(undefined, true);
 
   return (
     <AuthContext.Provider value={{ user, loading, token, login, logout, refreshUser }}>

@@ -1,4 +1,5 @@
 import { authApi } from '../api/client.js';
+import BrandMark from '../components/BrandMark.jsx';
 
 export default function LoginPage() {
   const handleLogin = () => {
@@ -9,7 +10,9 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-container">
-        <div className="login-logo">🎬</div>
+        <div className="login-logo">
+          <BrandMark className="brand-mark-image" />
+        </div>
         
         <h1>AI Shorts</h1>
         <p>
@@ -24,7 +27,7 @@ export default function LoginPage() {
           </div>
           <div className="login-feature">
             <div className="login-feature-icon">🎥</div>
-            <span>Video Creation</span>
+            <span>Paid video plans</span>
           </div>
           <div className="login-feature">
             <div className="login-feature-icon">🧠</div>
@@ -43,7 +46,7 @@ export default function LoginPage() {
         </button>
 
         <p style={{ marginTop: '2rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-          Free 20 credits on sign up • No credit card required
+          Free credits for images • Video generation on paid plans
         </p>
       </div>
     </div>

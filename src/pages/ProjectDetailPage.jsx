@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { projectsApi } from '../api/client.js';
 
@@ -10,6 +10,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [videoLoading, setVideoLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -30,6 +31,11 @@ export default function ProjectDetailPage() {
   };
 
   const handleGenerateVideo = async () => {
+    if (!user?.isPaid) {
+      navigate('/plans');
+      return;
+    }
+
     if (user.credits < 10) {
       setError('Insufficient credits. Video generation requires 10 credits.');
       return;
@@ -48,6 +54,31 @@ export default function ProjectDetailPage() {
       setError(err.response?.data?.message || 'Video generation failed');
     } finally {
       setVideoLoading(false);
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    setDownloading(true);
+    setError(null);
+    try {
+      const { data } = await projectsApi.downloadImage(id);
+      const downloadUrl = URL.createObjectURL(data);
+      const link = document.createElement('a');
+      const filename = project.projectName
+        .trim()
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '') || 'generated-image';
+      const extension = data.type.split('/')[1]?.split(';')[0] || 'jpg';
+      link.href = downloadUrl;
+      link.download = `${filename}.${extension}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (downloadError) {
+      setError(downloadError.response?.data?.message || 'Image download failed. Please try again.');
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -96,7 +127,17 @@ export default function ProjectDetailPage() {
           <button className="btn btn-secondary btn-sm" onClick={() => navigate('/')}>
             ← Back
           </button>
-          {!project.generatedVideo && project.generatedImage && (
+          {project.generatedImage && (
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={handleDownloadImage}
+              disabled={downloading}
+              type="button"
+            >
+              {downloading ? 'Preparing…' : '↓ Download image'}
+            </button>
+          )}
+          {!project.generatedVideo && project.generatedImage && user?.isPaid && (
             <button
               className="btn btn-primary btn-sm"
               onClick={handleGenerateVideo}
@@ -105,6 +146,11 @@ export default function ProjectDetailPage() {
             >
               🎥 Generate Video (10 credits)
             </button>
+          )}
+          {!project.generatedVideo && project.generatedImage && !user?.isPaid && (
+            <Link to="/plans" className="btn btn-primary btn-sm">
+              Unlock video with a plan
+            </Link>
           )}
         </div>
       </div>
@@ -127,7 +173,7 @@ export default function ProjectDetailPage() {
         </div>
         <div className="detail-image-card" style={{ border: '1px solid rgba(139,92,246,0.4)' }}>
           <img src={project.generatedImage} alt="AI Generated" />
-          <div className="image-label" style={{ color: 'var(--accent-purple)' }}>✨ AI Generated</div>
+          <div className="image-label generated-image-label">✨ AI Generated</div>
         </div>
       </div>
 
@@ -163,6 +209,11 @@ export default function ProjectDetailPage() {
             Your browser does not support the video tag.
           </video>
         </div>
+      )}
+      {!user?.isPaid && !project.generatedVideo && project.generatedImage && (
+        <p className="video-plan-note">
+          Video creation is available on paid plans. <Link to="/plans">View plans</Link>
+        </p>
       )}
     </div>
   );

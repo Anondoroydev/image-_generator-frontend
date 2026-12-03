@@ -17,7 +17,9 @@ export default function DashboardPage() {
     try {
       const res = await projectsApi.list();
       if (res.data.success) {
-        setProjects(res.data.data);
+        setProjects(res.data.data.filter(
+          (project) => typeof project.generatedImage === 'string' && project.generatedImage.trim().length > 0,
+        ));
       }
     } catch (err) {
       console.error('Failed to load projects:', err);
@@ -49,8 +51,9 @@ export default function DashboardPage() {
           <div className="stat-value">{projects.length}</div>
         </div>
         <div className="stat-card" style={{ animationDelay: '0.3s' }}>
-          <div className="stat-label">Videos Generated</div>
-          <div className="stat-value">{projects.filter(p => p.generatedVideo).length}</div>
+          <div className="stat-label">Video access</div>
+          <div className="stat-value stat-value-small">{user?.isPaid ? 'Unlocked' : 'Paid plan'}</div>
+          {!user?.isPaid && <Link className="stat-link" to="/plans">Explore plans →</Link>}
         </div>
       </div>
 
@@ -69,8 +72,8 @@ export default function DashboardPage() {
         ) : projects.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon">🎨</div>
-            <h3>No projects yet</h3>
-            <p>Create your first AI-powered product visual</p>
+            <h3>No generated images yet</h3>
+            <p>Once an image is generated, it will appear here.</p>
             <Link to="/create" className="btn btn-primary">
               ✦ Create Your First Project
             </Link>

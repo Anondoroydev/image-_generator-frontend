@@ -10,6 +10,12 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     const handleAuth = async () => {
+      const callbackError = searchParams.get('error');
+      if (callbackError) {
+        setError(callbackError);
+        return;
+      }
+
       const token = searchParams.get('token');
       const accessToken = searchParams.get('accessToken');
       

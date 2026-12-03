@@ -28,6 +28,9 @@ export const authApi = {
 export const projectsApi = {
   list: () => api.get('/projects'),
   getById: (id) => api.get(`/projects/${id}`),
+  downloadImage: (id) => api.get(`/projects/${id}/image/download`, {
+    responseType: 'blob',
+  }),
   create: (formData) => api.post('/projects', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     timeout: 300000, // 5 min for AI generation
@@ -35,6 +38,13 @@ export const projectsApi = {
   generateVideo: (projectId) => api.post('/generate-video', { projectId }, {
     timeout: 600000, // 10 min for video
   }),
+};
+
+// Subscriptions
+export const paymentsApi = {
+  listPlans: () => api.get('/payments/plans'),
+  initiate: (planId) => api.post('/payments/initiate', { planId }),
+  confirm: (sessionId) => api.post('/payments/confirm', { sessionId }),
 };
 
 export default api;

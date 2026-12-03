@@ -5,6 +5,7 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import CreateProjectPage from './pages/CreateProjectPage.jsx';
 import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import AuthCallbackPage from './pages/AuthCallbackPage.jsx';
+import PlansPage from './pages/PlansPage.jsx';
 import Navbar from './components/Navbar.jsx';
 
 function ProtectedRoute({ children }) {
@@ -49,6 +50,11 @@ function AppRoutes() {
       <Route path="/project/:id" element={
         <ProtectedRoute>
           <AppLayout><ProjectDetailPage /></AppLayout>
+        </ProtectedRoute>
+      } />
+      <Route path="/plans" element={
+        <ProtectedRoute>
+          <AppLayout><PlansPage /></AppLayout>
         </ProtectedRoute>
       } />
       <Route path="*" element={<Navigate to="/" replace />} />
