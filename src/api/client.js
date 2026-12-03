@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+const BACKEND_BASE_URL = `${BACKEND_URL.replace(/\/+$/, '')}/`;
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -19,7 +20,11 @@ api.interceptors.request.use((config) => {
 
 // Auth
 export const authApi = {
-  getLoginUrl: () => `${BACKEND_URL}${API_BASE}/auth/google/login`,
+  getLoginUrl: () =>
+    new URL(
+      `${API_BASE.replace(/\/+$/, '')}/auth/google/login`,
+      BACKEND_BASE_URL,
+    ).toString(),
   getMe: () => api.get('/auth/me'),
   logout: () => api.get('/auth/logout'),
 };
